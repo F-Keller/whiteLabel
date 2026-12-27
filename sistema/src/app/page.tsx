@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Amostra } from '@/components/inicio/Amostra'
+import { Jornada } from '@/components/inicio/Jornada'
 import { IconeWhatsapp } from '@/components/ui/Icone'
 import { situacaoDaLoja } from '@/lib/assinatura'
 import { comoSistema } from '@/lib/banco/conexao'
@@ -12,12 +13,6 @@ import { telefoneBr } from '@/lib/texto'
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: `${NOME_SISTEMA}: sua loja em um link`, description: 'Cardápio ou catálogo com a cara da sua loja. O cliente monta o pedido e ele chega pronto no seu WhatsApp.' }
 
-const PASSOS = [
-  ['O cliente abre o link', 'Direto da bio do Instagram, do status ou do QR code na mesa. Não precisa instalar nada.'],
-  ['Monta o pedido', 'Escolhe tamanho e adicionais, usa cupom, informa o endereço e vê a taxa de entrega na hora.'],
-  ['Envia pelo WhatsApp', 'Um botão abre a conversa com a loja, com o pedido, o código, o endereço e o pagamento já escritos.'],
-  ['Acompanha o preparo', 'A loja e o entregador tocam em um botão, e o cliente vê: em preparo, saiu para entrega, entregue.'],
-]
 const CONTROLES = [
   ['A cara da loja', 'Logo, capa, cores, letras e formato do cardápio, com prévia ao vivo.'],
   ['Promoções e cupons', 'Preço promocional por dia e horário, desconto por valor, cupom com limite de uso e entrega grátis.'],
@@ -31,27 +26,28 @@ export default async function Inicio() {
   const demos = (await comoSistema((t) => t.q<{ slug: string; nome: string; segmento: Segmento; cor: string; suspensa: boolean }>(`select slug, nome, segmento, tema->>'primaria' cor, suspensa from app.lojas where demonstracao order by criado_em limit 3`)))
     .filter((l) => situacaoDaLoja({ ...l, demonstracao: true, testeAte: null, venceEm: null, tolerancia: 0 }, '') !== 'suspensa')
   const fone = telefoneBr(process.env.NEXT_PUBLIC_WHATSAPP_VENDAS ?? '')
+  const vendas = fone ? `https://wa.me/55${fone}?text=${encodeURIComponent('Olá! Quero uma loja no meu nome.')}` : undefined
+  const exemplo = demos[0] && linkLoja(demos[0].slug)
+  const grande = 'inline-flex min-h-14 items-center justify-center gap-2 rounded-loja px-7 py-3 text-lg font-bold transition-transform duration-150 active:scale-[.97]'
+  const titulo = 'text-4xl font-extrabold leading-[1.02] tracking-[-0.035em] lg:text-[4rem]'
   return (
-    <div className="sistema min-h-dvh bg-fundo font-texto text-tinta">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4"><strong className="text-2xl tracking-tight">{NOME_SISTEMA}</strong><Link href="/entrar" className="botao-linha">Entrar</Link></header>
+    <div className="sistema bg-fundo font-texto text-tinta">
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 lg:grid-cols-[1.15fr_1fr] lg:pt-10">
-          <div>
-            <h1 className="max-w-[13ch] text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">Sua loja em um link, o pedido no seu WhatsApp</h1>
-            <p className="mt-6 max-w-[46ch] text-xl text-tinta2">Para lancherias, restaurantes e lojas de roupa. O cliente monta o pedido no celular e ele chega para você pronto para preparar.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              {fone && <a className="botao-cheio min-h-14 px-6 text-lg" href={`https://wa.me/55${fone}?text=${encodeURIComponent('Olá! Quero uma loja no meu nome.')}`}><IconeWhatsapp />Quero a minha loja</a>}
-              {demos[0] && <a className={`${fone ? 'botao-linha' : 'botao-cheio'} min-h-14 px-6 text-lg`} href={linkLoja(demos[0].slug)}>Abrir a loja de exemplo</a>}
-            </div>
-          </div>
-          {demos.length > 0 && <Amostra lojas={demos.map((d) => ({ slug: d.slug, nome: d.nome, tipo: MODELOS[d.segmento].nome, cor: d.cor }))} />}
-        </section>
-        <section className="bg-papel"><div className="mx-auto max-w-6xl px-5 py-16"><h2 className="text-3xl tracking-tight sm:text-4xl">Do link ao balcão</h2>
-          <ol className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">{PASSOS.map(([t, d], i) => <li key={t}><span aria-hidden className="grid size-10 place-items-center rounded-loja text-lg font-bold" style={{ background: `var(--via-${['azul', 'amarela', 'verde', 'rosa'][i]})` }}>{i + 1}</span><h3 className="mt-3 text-xl font-bold">{t}</h3><p className="mt-1 text-tinta2">{d}</p></li>)}</ol></div></section>
-        <section className="mx-auto max-w-6xl px-5 py-16"><h2 className="text-3xl tracking-tight sm:text-4xl">Você muda tudo pelo celular</h2>
-          <dl className="mt-8 grid gap-x-12 sm:grid-cols-2">{CONTROLES.map(([t, d]) => <div key={t} className="border-t-2 border-dashed border-linha py-5"><dt className="text-xl font-bold">{t}</dt><dd className="mt-1 max-w-[52ch] text-tinta2">{d}</dd></div>)}</dl></section>
+        <Jornada nome={NOME_SISTEMA} vendas={vendas} exemplo={exemplo} />
+        <section className="bg-[#1f3fbf] px-5 py-20 text-white lg:py-32"><div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
+          <div className="lg:sticky lg:top-24 lg:self-start"><h2 className={titulo}>Você muda tudo pelo celular</h2><p className="mt-4 max-w-[38ch] text-lg font-medium lg:text-xl">Mexeu no painel, mudou na loja. Preço, foto, horário e regra de desconto, sem chamar ninguém.</p></div>
+          <dl className="comanda bg-white px-5 pb-8 pt-3 text-tinta [--dente:12px] sm:px-9 lg:rotate-[1.4deg]">{CONTROLES.map(([t, d], i) => <div key={t} className="grid grid-cols-[0.75rem_1fr] gap-x-4 border-b-2 border-dashed border-linha py-5 last:border-0 sm:gap-x-6"><i aria-hidden className="row-span-2 rounded-full" style={{ background: ['#ffd23f', '#ff8fab', '#ff8a4c', '#5fc4e6', '#49c67f', '#8fb0ff'][i] }} /><dt className="text-xl font-extrabold tracking-tight sm:text-2xl">{t}</dt><dd className="mt-1 max-w-[52ch] text-tinta2 sm:text-lg">{d}</dd></div>)}</dl>
+        </div></section>
+        {demos.length > 0 && <section className="bg-[#ffd23f] px-5 py-20 lg:py-28"><div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+          <div><h2 className={`max-w-[12ch] ${titulo}`}>Agora mexa você em uma loja de verdade</h2><p className="mt-4 max-w-[40ch] text-lg font-medium lg:text-xl">Este celular não é animação. Troque a marca, abra um produto e monte um pedido.</p>
+            {exemplo && <a className={`${grande} mt-8 bg-tinta text-white`} href={exemplo}>Abrir em tela cheia</a>}</div>
+          <Amostra lojas={demos.map((d) => ({ slug: d.slug, nome: d.nome, tipo: MODELOS[d.segmento].nome, cor: d.cor }))} />
+        </div></section>}
       </main>
-      <footer className="border-t border-linha"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-6 text-tinta2"><span>{NOME_SISTEMA}</span><Link href="/entrar" className="inline-flex min-h-11 items-center underline">Entrar no painel da loja</Link></div></footer>
+      <footer className="[&_:focus-visible]:outline-white bg-tinta px-5 pb-8 pt-16 text-white lg:pt-24"><div className="mx-auto max-w-6xl">
+        <p className={`max-w-[16ch] ${titulo}`}>O próximo pedido pode chegar assim</p>
+        <div className="mt-8 flex flex-wrap gap-3">{vendas && <a className={`${grande} bg-[#ffd23f] text-tinta`} href={vendas}><IconeWhatsapp />Quero a minha loja</a>}{exemplo && <a className={`${grande} ${vendas ? 'border-2 border-white' : 'bg-[#ffd23f] text-tinta'}`} href={exemplo}>Abrir a loja de exemplo</a>}</div>
+        <div className="mt-16 flex flex-wrap items-center justify-between gap-3 border-t border-white/25 pt-6"><strong className="text-xl tracking-tight">{NOME_SISTEMA}</strong><Link href="/entrar" className="inline-flex min-h-11 items-center underline">Entrar no painel da loja</Link></div></div></footer>
     </div>
   )
 }

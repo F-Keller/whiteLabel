@@ -67,3 +67,6 @@
   body { background: #fff; }
   .imprimir { display: block; color: #000; background: #fff; padding: 3mm; font: 12px/1.35 ui-monospace, 'Courier New', monospace; }
 }
+
+/* Reflexo do vidro do celular na página inicial. */
+.brilho { background: linear-gradient(118deg, rgb(255 255 255 / .22) 0 16%, transparent 16.4% 24%, rgb(255 255 255 / .1) 24.4% 29%, transparent 29.4%); mix-blend-mode: screen; }

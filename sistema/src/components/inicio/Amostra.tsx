@@ -21,7 +21,6 @@ export function Amostra({ lojas }: { lojas: Loja[] }) {
           {!pronta && <p className="absolute inset-x-0 top-1/2 text-center text-tinta2">Abrindo {l.nome}</p>}
         </div>
       </div>
-      <p className="mt-4 text-center text-tinta2">Pode mexer: é uma loja funcionando.</p>
     </div>
   )
 }
