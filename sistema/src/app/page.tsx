@@ -23,7 +23,7 @@ const CONTROLES = [
 ]
 
 export default async function Inicio() {
-  const demos = (await comoSistema((t) => t.q<{ slug: string; nome: string; segmento: Segmento; cor: string; suspensa: boolean }>(`select slug, nome, segmento, tema->>'primaria' cor, suspensa from app.lojas where demonstracao order by criado_em limit 3`)))
+  const demos = (await comoSistema((t) => t.q<{ slug: string; nome: string; segmento: Segmento; cor: string; suspensa: boolean }>(`select slug, nome, segmento, tema->>'primaria' cor, suspensa from app.lojas where demonstracao order by segmento <> 'lancheria', criado_em limit 3`)))
     .filter((l) => situacaoDaLoja({ ...l, demonstracao: true, testeAte: null, venceEm: null, tolerancia: 0 }, '') !== 'suspensa')
   const fone = telefoneBr(process.env.NEXT_PUBLIC_WHATSAPP_VENDAS ?? '')
   const vendas = fone ? `https://wa.me/55${fone}?text=${encodeURIComponent('Olá! Quero uma loja no meu nome.')}` : undefined
