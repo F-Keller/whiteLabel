@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-primaria: var(--primaria);
+  --color-sobre: var(--sobre-primaria);
+  --color-destaque: var(--primaria-texto);
+  --color-fundo: var(--fundo);
+  --color-papel: var(--papel);
+  --color-tinta: var(--tinta);
+  --color-tinta2: var(--tinta-2);
+  --color-linha: var(--linha);
+  --color-suave: var(--suave);
+  --font-titulo: var(--fonte-titulo);
+  --font-texto: var(--fonte-texto);
+  --radius-loja: var(--cantos);
+}
+
+/* Cores do sistema (painel): papel, caneta azul e as vias coloridas da comanda. */
+.sistema {
+  --primaria: #1f3fbf; --sobre-primaria: #ffffff; --primaria-texto: #1f3fbf;
+  --fundo: #edf1f7; --papel: #ffffff; --tinta: #16213a; --tinta-2: #526079; --linha: #d3dbe8; --suave: #e2e9fb;
+  --cantos: 10px; --fonte-titulo: var(--f-schibsted); --fonte-texto: var(--f-schibsted);
+  --via-amarela: #ffe27a; --via-rosa: #ffc9d6; --via-verde: #bfe8cd; --via-azul: #c9dcff; --via-cinza: #dfe4ec;
+}
+
+/* Nesta fonte, algarismos tabulares também alargam a vírgula: "105 , 30". */
+.sistema .tabular-nums { font-variant-numeric: normal; }
+.sistema h2 { font-weight: 700; }
+
+@layer base {
+  * { -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { overflow-x: clip; font-family: var(--fonte-texto, system-ui, sans-serif); }
+  button, [role='button'], summary, label:has(input) { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--primaria-texto); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  input[type='number']::-webkit-inner-spin-button { display: none; }
+  input[type='number'] { appearance: textfield; }
+}
+@layer components {
+  .campo { @apply w-full rounded-loja border border-linha bg-papel px-3.5 py-2.5 text-base text-tinta placeholder:text-tinta2/80; }
+  .campo:user-invalid { border-color: #c2261c; }
+  .botao, .botao-cheio, .botao-linha { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-loja px-4 py-2.5 font-semibold transition-transform duration-150 active:scale-[.97] disabled:opacity-50 disabled:active:scale-100; }
+  .botao-cheio { @apply bg-primaria text-sobre; }
+  .botao-linha { @apply border border-linha bg-papel text-tinta; }
+  .rotulo { @apply mb-1.5 block text-sm font-semibold text-tinta; }
+  .sem-barra { scrollbar-width: none; }
+  .sem-barra::-webkit-scrollbar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* Borda picotada da comanda, a marca visual do sistema: aparece no pedido do cliente e no painel. */
+.comanda {
+  --dente: 9px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--dente) * 2) var(--dente) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--dente) + 1px) no-repeat;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / calc(var(--dente) * 2) var(--dente) repeat-x, linear-gradient(#000 0 0) top / 100% calc(100% - var(--dente) + 1px) no-repeat;
+}
+/* Na impressão, só a comanda sai no papel. */
+.imprimir { display: none; }
+@media print {
+  @page { margin: 0; }
+  body:has(> .imprimir) > :not(.imprimir) { display: none !important; }
+  body { background: #fff; }
+  .imprimir { display: block; color: #000; background: #fff; padding: 3mm; font: 12px/1.35 ui-monospace, 'Courier New', monospace; }
+}

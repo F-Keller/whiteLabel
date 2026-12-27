@@ -1,0 +1,6 @@
+# Programas baixados para este computador
+.ferramentas/
+
+# Senhas e chaves nunca vão para o repositório
+.env*
+!.env.example
